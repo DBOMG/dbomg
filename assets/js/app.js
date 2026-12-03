@@ -1,71 +1,48 @@
 (() => {
-  const postsRoot = document.getElementById("posts");
-  const searchInput = document.getElementById("post-search");
-  const filterButtons = [...document.querySelectorAll("[data-filter]")];
-  let posts = [];
-  let activeFilter = "all";
+  const root = document.getElementById("posts");
+  const search = document.getElementById("post-search");
+  const buttons = [...document.querySelectorAll("[data-filter]")];
+  const count = document.getElementById("entry-count");
+  let posts = [], filter = "all";
 
-  const categoryNames = {
-    development: "Development",
-    "patch-notes": "Patch Notes",
-    showcases: "Showcases",
-    "technical-reports": "Technical Reports",
-    roadmap: "Roadmap"
-  };
-
-  function escapeHTML(value = "") {
-    return String(value).replace(/[&<>"']/g, char => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-    })[char]);
-  }
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[c]);
+  const labels = {"development":"Development","patch-notes":"Patch Notes","showcases":"Showcases","technical-reports":"Technical","roadmap":"Roadmap"};
 
   function render() {
-    const query = (searchInput.value || "").trim().toLowerCase();
-    const visible = posts.filter(post => {
-      const matchesCategory = activeFilter === "all" || post.category_slug === activeFilter;
-      const haystack = `${post.title || ""} ${post.excerpt || ""} ${post.category_name || ""}`.toLowerCase();
-      return matchesCategory && haystack.includes(query);
-    });
-
-    if (!visible.length) {
-      postsRoot.innerHTML = `<div class="empty-state"><div class="empty-symbol">▤</div><h3>${posts.length ? "No matching updates" : "No updates published yet"}</h3><p>${posts.length ? "Try another search or category." : "Published development notes and patch notes will appear here."}</p></div>`;
+    const q = (search.value || "").trim().toLowerCase();
+    const shown = posts.filter(p => (filter === "all" || p.category_slug === filter) &&
+      `${p.title || ""} ${p.excerpt || ""} ${p.category_name || ""}`.toLowerCase().includes(q));
+    count.textContent = `${shown.length} ${shown.length === 1 ? "ENTRY" : "ENTRIES"}`;
+    if (!shown.length) {
+      root.innerHTML = `<div class="no-entries"><span class="no-entries-rule"></span><b>${posts.length ? "No matching entries" : "No entries published yet"}</b><p>${posts.length ? "Try a different search or category." : "New development notes will be listed here."}</p></div>`;
       return;
     }
-
-    postsRoot.innerHTML = visible.map(post => `
-      <a class="post-card" href="./post.html?slug=${encodeURIComponent(post.slug)}">
-        <div class="post-meta">
-          <span class="post-category">${escapeHTML(post.category_name || categoryNames[post.category_slug] || "Update")}</span>
-          <span>·</span>
-          <time>${escapeHTML(post.published_at || "")}</time>
-        </div>
-        <h3 class="post-title">${escapeHTML(post.title)}</h3>
-        <p class="post-excerpt">${escapeHTML(post.excerpt || "")}</p>
-      </a>`).join("");
+    root.innerHTML = shown.map(p => `<a class="entry" href="./post.html?slug=${encodeURIComponent(p.slug)}">
+      <time class="entry-date">${esc(p.published_at || "")}</time>
+      <div><div class="entry-category">${esc(p.category_name || labels[p.category_slug] || "Update")}</div>
+      <h3 class="entry-title">${esc(p.title)}</h3><p class="entry-excerpt">${esc(p.excerpt || "")}</p></div>
+    </a>`).join("");
   }
 
-  filterButtons.forEach(button => button.addEventListener("click", () => {
-    activeFilter = button.dataset.filter;
-    filterButtons.forEach(item => item.classList.toggle("selected", item === button));
+  buttons.forEach(b => b.addEventListener("click", () => {
+    filter = b.dataset.filter;
+    buttons.forEach(x => x.classList.toggle("active", x === b));
     render();
   }));
-  searchInput.addEventListener("input", render);
+  search.addEventListener("input", render);
 
-  async function loadPosts() {
-    const apiBase = window.DBO_CONFIG?.apiBaseUrl;
-    if (!apiBase) return;
+  async function init() {
     try {
-      const response = await fetch(`${apiBase.replace(/\/$/, "")}/posts.php`, {
-        headers: { "Accept": "application/json" }
-      });
-      if (!response.ok) throw new Error(`API returned ${response.status}`);
-      const payload = await response.json();
-      posts = Array.isArray(payload.data) ? payload.data : [];
-    } catch (error) {
-      console.warn("DBO DevNotes API is not connected yet:", error);
-    }
+      const base = window.DBO_CONFIG?.apiBaseUrl;
+      if (!base) return;
+      const res = await fetch(`${base.replace(/\\/$/, "")}/posts.php`, {headers:{"Accept":"application/json"}});
+      if (!res.ok) throw new Error(`API ${res.status}`);
+      const json = await res.json();
+      posts = Array.isArray(json.data) ? json.data : [];
+    } catch (e) { console.info("DBO DevNotes API is not connected yet.", e); }
     render();
   }
-
-  loadPosts();
+  init();
 })();

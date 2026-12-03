@@ -1,31 +1,16 @@
 (() => {
-  const root = document.getElementById("article");
-  const slug = new URLSearchParams(location.search).get("slug");
-  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
-  })[c]);
-
-  async function load() {
-    if (!slug) { root.innerHTML = "<h2>Article not found</h2><p>No article was specified.</p>"; return; }
-    try {
-      const base = window.DBO_CONFIG.apiBaseUrl.replace(/\/$/, "");
-      const response = await fetch(`${base}/post.php?slug=${encodeURIComponent(slug)}`, {
-        headers: { "Accept": "application/json" }
-      });
-      if (!response.ok) throw new Error("Article unavailable");
-      const payload = await response.json();
-      const post = payload.data;
-      if (!post) throw new Error("Article unavailable");
-      document.title = `${post.title} | DBO DevNotes`;
-      root.innerHTML = `
-        <div class="eyebrow">${escapeHTML(post.category_name || "DEVELOPMENT UPDATE")}</div>
-        <h1>${escapeHTML(post.title)}</h1>
-        <p class="intro">${escapeHTML(post.excerpt || "")}</p>
-        <div class="article-date">${escapeHTML(post.published_at || "")}</div>
-        <div class="article-body">${post.content_html || ""}</div>`;
-    } catch {
-      root.innerHTML = '<div class="empty-state"><h3>Article unavailable</h3><p>This update may not be published yet, or the content service is not connected.</p><p><a href="./">Return to updates</a></p></div>';
-    }
-  }
-  load();
+ const root=document.getElementById("article"),slug=new URLSearchParams(location.search).get("slug");
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+ async function load(){
+  if(!slug){root.innerHTML="<h2>Article not found</h2>";return;}
+  try{
+   const base=window.DBO_CONFIG.apiBaseUrl.replace(/\\/$/,"");
+   const res=await fetch(`${base}/post.php?slug=${encodeURIComponent(slug)}`,{headers:{"Accept":"application/json"}});
+   if(!res.ok)throw new Error("Not found");
+   const json=await res.json(),p=json.data;if(!p)throw new Error("Not found");
+   document.title=`${p.title} | DBO Developer Notes`;
+   root.innerHTML=`<div class="entry-category">${esc(p.category_name||"DEVELOPMENT UPDATE")}</div><h1>${esc(p.title)}</h1><p class="article-summary">${esc(p.excerpt||"")}</p><div class="article-date">${esc(p.published_at||"")}</div><div class="article-body">${p.content_html||""}</div>`;
+  }catch{root.innerHTML='<div class="no-entries"><b>Article unavailable</b><p>This entry is not published or the API is not connected.</p><a href="./">Return to entries</a></div>';}
+ }
+ load();
 })();
