@@ -1,0 +1,11 @@
+# Local/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# Never commit credentials or local environment files
+.env
+.env.*
+config.local.php
