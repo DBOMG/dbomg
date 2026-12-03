@@ -1,23 +1,34 @@
-# DBO DevNotes — public frontend
+# [babel/website](https://babeljs.io)
 
-This is the redesigned static frontend for `https://dbomg.github.io`.
+[![Covered by Argos Visual Testing](https://argos-ci.com/badge-large.svg)](https://app.argos-ci.com/babel/website/reference)
 
-## Design
-A compact editorial documentation layout inspired by the supplied CoboDex reference: narrow icon rail, central article feed, right-side section navigation, restrained charcoal palette and muted gold accent.
+This is the source for the [babeljs.io](https://babeljs.io) website; feel free to suggest changes to our docs!
 
-## Architecture
-- GitHub Pages: static public website only.
-- FPS hosting: PHP API, MySQL, admin panel and authentication.
-- Large video: separate media storage/CDN; do not commit video files to this repository.
+| Branch name | Website                 |
+| ----------- | ----------------------- |
+| `main`      | <https://babeljs.io>    |
+| `7.x`       | <https://v7.babeljs.io> |
+| `6.x`       | <https://v6.babeljs.io> |
 
-GitHub Pages cannot execute PHP. Never place backend PHP, database credentials, or admin secrets in this repository.
+## Setup
 
-## Configure API
-Edit `assets/js/config.js` and set `apiBaseUrl` to the deployed HTTPS API base URL. The frontend expects:
-- `GET /posts.php` -> `{ "data": [ ...published posts... ] }`
-- `GET /post.php?slug=...` -> `{ "data": { ...post..., "content_html": "..." } }`
+Node: Check that Node is installed with version 20.5.0 and up. You can check this with `node -v`.
 
-The API must allow CORS from `https://dbomg.github.io`.
+Yarn: Make sure that Yarn 1 is installed with version >= 1.19.0.
 
-## Publish
-Create the repository `dbomg/dbomg.github.io`, push these files to the repository root on `main`, then enable GitHub Pages from `main` / root in Settings → Pages.
+```shell title="Shell"
+git clone git@github.com:babel/website.git
+yarn && yarn bootstrap
+```
+
+- Just run `yarn start` next time (check the package.json for scripts).
+
+## Contributing to the website
+
+To keep documentation in sync across all of Babel's packages, the docs are now directly located in this repository. The READMEs in [`babel/babel`](https://github.com/babel/babel) are [auto generated](https://github.com/babel/babel/blob/main/scripts/generators/readmes.js) and point to this documentation.
+
+You might want to make yourself familiar with [docusaurus](https://docusaurus.io/docs/en/installation) to make significant changes to the website.
+
+### Looking for support?
+
+For questions and support on contributing please join our [Slack community](https://slack.babeljs.io/), channel `#website` or directly [here](https://babeljs.slack.com/messages/website).
